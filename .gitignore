@@ -1,0 +1,19 @@
+bin/
+obj/
+*.user
+node_modules/
+dist/
+.vs/
+.vscode/
+*.log
+
+# Local secrets — User Secrets themselves already live outside the repo
+# (see API/README setup steps), but these patterns guard against anyone
+# accidentally committing a local override that contains real values.
+appsettings.*.local.json
+appsettings.Development.json
+secrets.json
+*.pfx
+.env
+.env.*.local
+!.env.local.example

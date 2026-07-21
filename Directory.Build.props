@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    Applies to every .csproj under this folder automatically — enables
+    the built-in .NET code analyzers (nullable-reference warnings, code
+    quality rules, etc.) consistently across Domain/Application/
+    Infrastructure/API/Tests without editing each csproj individually.
+  -->
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <!-- Warnings, not build-breaking errors — this is a demo/interview
+         project, not a codebase with a zero-warnings CI gate (yet). -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

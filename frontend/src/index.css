@@ -1,0 +1,785 @@
+:root {
+  /* Paper & ink — this is a two-stage paperwork/requisition system, so the
+     palette comes from the physical object it replaces: a form, a docket,
+     a rubber stamp. Cooler and more desaturated than the usual cream page. */
+  --paper: #efece2;
+  --paper-alt: #e6e2d3;
+  --card: #f8f6ee;
+  --rule: #d6d0bd;
+  --rule-strong: #b9b29a;
+  --ink: #21262b;
+  --ink-muted: #5b6470;
+  --ink-faint: #8b917c;
+
+  /* Stamp inks — one per stage of the actual state machine, not decoration */
+  --stamp-manager: #9c3b2e;
+  --stamp-manager-soft: #f1ded8;
+  --stamp-hr: #1f5c6b;
+  --stamp-hr-soft: #dce7e8;
+  --stamp-approved: #2f6d3f;
+  --stamp-approved-soft: #dde8dd;
+  --stamp-rejected: #7a2e2e;
+  --stamp-rejected-soft: #ecdcdb;
+
+  --accent: #1f5c6b;
+  --accent-hover: #164450;
+
+  --radius: 3px;
+  --shadow-card: 0 1px 0 rgba(33, 38, 43, 0.04), 0 6px 16px rgba(33, 38, 43, 0.07);
+
+  --font-display: "Special Elite", "Courier New", monospace;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(33,38,43,0.035) 1px, transparent 0);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px 72px;
+}
+
+/* ---- Header: a ledger masthead, not a marketing hero ---- */
+
+.app-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 32px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.app-header .masthead h1 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.app-header .tagline {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  margin-top: 4px;
+  letter-spacing: 0.02em;
+}
+
+.app-header .form-number {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-align: right;
+  line-height: 1.6;
+  border: 1px solid var(--rule-strong);
+  padding: 6px 10px;
+  background: var(--card);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+}
+
+.panel + .panel {
+  margin-top: 20px;
+}
+
+.panel h2 {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.panel .panel-sub {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin: 0 0 16px;
+  border-bottom: 1px dashed var(--rule);
+  padding-bottom: 14px;
+}
+
+/* ---- The requisition slip: a perforated top edge, like a tear-off form ---- */
+
+.slip {
+  position: relative;
+  padding-top: 26px;
+}
+
+.slip::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background-image: radial-gradient(circle, var(--paper) 1.6px, transparent 1.7px);
+  background-size: 10px 1px;
+  background-repeat: repeat-x;
+}
+
+.field {
+  margin-bottom: 13px;
+}
+
+.field label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+  font-family: var(--font-body);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+  font-family: var(--font-body);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+.btn-ghost:hover {
+  background: var(--paper-alt);
+}
+
+.btn-danger {
+  background: var(--stamp-rejected-soft);
+  color: var(--stamp-rejected);
+  border-color: transparent;
+}
+.btn-danger:hover {
+  background: #e3c9c7;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 11px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.status-line {
+  font-size: 12.5px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+}
+.status-success {
+  color: var(--stamp-approved);
+}
+.status-error {
+  color: var(--stamp-rejected);
+}
+
+/* ---- Docket tabs ---- */
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.tab {
+  padding: 7px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule-strong);
+  background: var(--card);
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.approval-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---- Approval card: a docket ticket, stamped in the color of its stage ---- */
+
+.approval-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper-alt);
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+}
+
+.approval-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--stamp-manager);
+}
+
+.approval-card.stage-hr::before {
+  background: var(--stamp-hr);
+}
+
+.approval-card .info {
+  flex: 1;
+  min-width: 0;
+}
+
+.approval-card .name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.approval-card .name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.approval-card .dept {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
+.approval-card .meta {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+  font-family: var(--font-mono);
+}
+
+/* The stamp: a rotated, double-ringed rubber-stamp mark. This is the one
+   signature element — every other surface stays quiet around it. */
+.stage-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+.stage-pill.manager {
+  color: var(--stamp-manager);
+}
+
+.stage-pill.hr {
+  color: var(--stamp-hr);
+}
+
+.card-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.empty-state {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-family: var(--font-mono);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-top: 12px;
+  line-height: 1.55;
+  font-family: var(--font-mono);
+}
+
+.hint code {
+  font-family: var(--font-mono);
+  background: var(--paper-alt);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+/* ---- Stamp-landing animation: the one orchestrated motion moment ---- */
+
+.stamp-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(248, 246, 238, 0.88);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stamp-overlay .stamp-mark {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 22px;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  transform: rotate(-9deg) scale(0.4);
+  opacity: 0;
+  animation: stamp-land 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+
+.stamp-mark.approved {
+  color: var(--stamp-approved);
+}
+.stamp-mark.rejected {
+  color: var(--stamp-rejected);
+}
+.stamp-mark.hr {
+  color: var(--stamp-hr);
+}
+
+@keyframes stamp-land {
+  0% {
+    transform: rotate(-9deg) scale(2.2);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(-9deg) scale(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-9deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---- Login shell ---- */
+
+.login-shell .panel {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ---- My requests: status badges + cancel-eligible rows ---- */
+
+.my-requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.my-request-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper-alt);
+}
+
+.my-request-row .info {
+  flex: 1;
+  min-width: 0;
+}
+
+.my-request-row .meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-badge.status-pendingmanagerapproval { color: var(--stamp-manager); }
+.status-badge.status-pendinghrapproval { color: var(--stamp-hr); }
+.status-badge.status-approved { color: var(--stamp-approved); }
+.status-badge.status-rejected { color: var(--stamp-rejected); }
+.status-badge.status-cancelled { color: var(--ink-faint); }
+
+.balance-strip {
+  display: flex;
+  gap: 18px;
+  padding: 12px 14px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.balance-strip .figure {
+  font-family: var(--font-display);
+  font-size: 18px;
+  display: block;
+  color: var(--ink);
+}
+
+/* Visually hidden but announced by screen readers — used for labels that
+   would be visually redundant next to a self-explanatory placeholder,
+   but still need a real accessible name. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Section header pattern: title+subtitle on the left, actions on the right ---- */
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.section-header .section-title h2 {
+  margin: 0 0 2px;
+}
+
+.section-header .section-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/* ---- Panel-level tabs (Docket / My Leave / Directory / ...) ---- */
+
+.panel-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.panel-tab {
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.panel-tab:hover {
+  color: var(--ink);
+}
+
+.panel-tab.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* ---- Notification bell ---- */
+
+.notification-bell {
+  position: relative;
+}
+
+.notification-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 320px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  z-index: 10;
+  padding: 8px;
+}
+
+.notification-row {
+  padding: 8px;
+  border-bottom: 1px dashed var(--rule);
+  cursor: pointer;
+}
+
+.notification-row:last-child {
+  border-bottom: none;
+}
+
+.notification-row.read {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.notification-row .message {
+  font-size: 12.5px;
+}
+
+/* ---- Directory / calendar rows (distinct from approval cards — no stage stamp) ---- */
+
+.directory-row,
+.calendar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--paper-alt);
+}
+
+.directory-row .name-line,
+.calendar-row .name-line {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.entitlement-input {
+  width: 60px;
+  padding: 4px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 20px 14px 48px;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .app-header > div:last-child {
+    align-self: flex-end;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .approval-card,
+  .directory-row,
+  .calendar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-actions {
+    justify-content: flex-end;
+  }
+
+  .notification-dropdown {
+    width: min(320px, 84vw);
+  }
+
+  .balance-strip {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .section-header {
+    flex-direction: column;
+  }
+}
+
+/* ---- Reject inline form + pagination row (PendingApprovalsList) ---- */
+
+.reject-inline-form {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.reject-input {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+}
+
+.pagination-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+
+/* ---- My requests row (stacked: main line + expandable history below) ---- */
+
+.my-request-row.expandable {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.my-request-row .row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.my-request-row .row-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}

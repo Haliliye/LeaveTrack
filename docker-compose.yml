@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build:
+      context: .
+      dockerfile: API/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__MongoDb: mongodb://mongo:27017
+      MongoDb__DatabaseName: leavetrack
+      FrontendUrl: http://localhost:5173
+      # Set your own value — do not commit a real secret anywhere.
+      # docker compose --env-file .env up picks this up from a local
+      # .env file (gitignored) if you set JWT_SECRET there instead.
+      Jwt__Secret: ${JWT_SECRET:?Set JWT_SECRET in your environment or a local .env file}
+      Jwt__Issuer: LeaveTrack
+      Jwt__Audience: LeaveTrackClients
+      Jwt__ExpiryMinutes: "120"
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8080/api
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:

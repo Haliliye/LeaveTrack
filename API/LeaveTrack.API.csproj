@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>LeaveTrack.API</RootNamespace>
+    <UserSecretsId>leavetrack-api-1f8b2c4a-7d3e-4a91-9c6f-2e5d8a1b3c7f</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <!-- AddValidatorsFromAssembly lives here, not in the core FluentValidation package -->
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.9.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Domain\LeaveTrack.Domain.csproj" />
+    <ProjectReference Include="..\Application\LeaveTrack.Application.csproj" />
+    <ProjectReference Include="..\Infrastructure\LeaveTrack.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
